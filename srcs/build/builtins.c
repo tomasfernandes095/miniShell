@@ -7,74 +7,65 @@
 
 int is_builtin(char *cmd)
 {
-    if (!cmd)
-        return (0);
-    return (strcmp(cmd, "exit") == 0 || strcmp(cmd, "quit") == 0 ||
-            strcmp(cmd, "cd") == 0 || strcmp(cmd, "help") == 0 ||
-            strcmp(cmd, "clear") == 0 || strcmp(cmd, "pwd") == 0 ||
-            strcmp(cmd, "history") == 0 || strcmp(cmd, "export") == 0 ||
-            strcmp(cmd, "env") == 0);
+    if (!cmd) return 0;
+    return (!strcmp(cmd, "exit") || !strcmp(cmd, "quit") ||
+            !strcmp(cmd, "cd") || !strcmp(cmd, "pwd") ||
+            !strcmp(cmd, "history") || !strcmp(cmd, "export") ||
+            !strcmp(cmd, "env") || !strcmp(cmd, "help") ||
+            !strcmp(cmd, "clear"));
 }
 
-int execute_builtin(char **args)
+void execute_builtin(char **args)
 {
-    if (strcmp(args[0], "exit") == 0 || strcmp(args[0], "quit") == 0)
-    {
-        printf("A terminar myshell...\n");
+    if (!strcmp(args[0], "exit") || !strcmp(args[0], "quit"))
         exit(0);
-    }
-    else if (strcmp(args[0], "cd") == 0)
+
+    else if (!strcmp(args[0], "cd"))
     {
-        char *path = args[1];
-        if (path == NULL)
-            path = getenv("USERPROFILE");
-        if (path == NULL || _chdir(path) != 0)
-            perror("myshell: cd");
+        char *dir = args[1] ? args[1] : getenv("USERPROFILE");
+        if (!dir || _chdir(dir) != 0)
+            perror("cd");
     }
-    else if (strcmp(args[0], "pwd") == 0)
+    else if (!strcmp(args[0], "pwd"))
     {
         char cwd[1024];
-        if (_getcwd(cwd, sizeof(cwd)) != NULL)
+        if (_getcwd(cwd, sizeof(cwd)))
             printf("%s\n", cwd);
-        else
-            perror("myshell: pwd");
     }
-    else if (strcmp(args[0], "history") == 0)
-    {
+    else if (!strcmp(args[0], "history"))
         print_history();
-    }
-    else if (strcmp(args[0], "export") == 0)
+
+    else if (!strcmp(args[0], "export"))
     {
         if (args[1] && strchr(args[1], '='))
             _putenv(args[1]);
         else
-            fprintf(stderr, "Uso: export VAR=valor\n");
+            printf("Uso: export VAR=valor\n");
     }
-    else if (strcmp(args[0], "env") == 0)
+    else if (!strcmp(args[0], "env"))
     {
         for (int i = 0; _environ[i] != NULL; i++)
             printf("%s\n", _environ[i]);
     }
-    else if (strcmp(args[0], "help") == 0)
-    {
-        printf("\n\033[1;36m+-------------------------------------------------------------------+\033[0m\n");
-        printf("\033[1;36m|\033[0m                    \033[1;33mMYSHELL - MANUAL DE AJUDA\033[0m                      \033[1;36m|\033[0m\n");
-        printf("\033[1;36m+-------------------------------------------------------------------+\033[0m\n");
-        printf("\033[1;36m|\033[0m \033[1;32mcd [dir]\033[0m     -> Muda de diretoria (sem argumentos vai para HOME)  \033[1;36m|\033[0m\n");
-        printf("\033[1;36m|\033[0m \033[1;32mpwd\033[0m          -> Mostra o caminho completo da diretoria atual      \033[1;36m|\033[0m\n");
-        printf("\033[1;36m|\033[0m \033[1;32mhistory\033[0m      -> Mostra o historico de comandos (!n re-executa)    \033[1;36m|\033[0m\n");
-        printf("\033[1;36m|\033[0m \033[1;32mexport V=val\033[0m -> Define uma variavel de ambiente ($V para usar)    \033[1;36m|\033[0m\n");
-        printf("\033[1;36m|\033[0m \033[1;32menv\033[0m          -> Lista todas as variaveis de ambiente              \033[1;36m|\033[0m\n");
-        printf("\033[1;36m|\033[0m \033[1;32mclear\033[0m        -> Limpa todo o texto do ecra                        \033[1;36m|\033[0m\n");
-        printf("\033[1;36m|\033[0m \033[1;32mhelp\033[0m         -> Exibe este painel de ajuda                        \033[1;36m|\033[0m\n");
-        printf("\033[1;36m|\033[0m \033[1;32mexit / quit\033[0m  -> Encerra o shell e volta ao sistema operativo      \033[1;36m|\033[0m\n");
-        printf("\033[1;36m+-------------------------------------------------------------------+\033[0m\n");
-        printf("\033[1;36m|\033[0m \033[0;37mSuporta tambem: & (background), > e < (redirecionamento), | (pipe)\033[1;36m|\033[0m\n");
-        printf("\033[1;36m+-------------------------------------------------------------------+\033[0m\n\n");
-    }
-    else if (strcmp(args[0], "clear") == 0)
-    {
+    else if (!strcmp(args[0], "clear"))
         system("cls");
+
+    else if (!strcmp(args[0], "help"))
+    {
+         
+        printf("\n-------------------------------------------------------------------\n");
+        printf("MYSHELL - MANUAL DE AJUDA                     \n");
+        printf("---------------------------------------------------------------------\n");
+        printf("cd [dir]     -> Muda de diretoria (sem argumentos vai para HOME) \n");
+        printf("pwd          -> Mostra o caminho completo da diretoria atual     \n");
+        printf("history-> Mostra o historico de comandos (!n re-executa)         \n");
+        printf("export V=val -> Define uma variavel de ambiente ($V para usar)   \n");
+        printf("env          -> Lista todas as variaveis de ambiente             \n");
+        printf("clear       -> Limpa todo o texto do ecra                        \n");
+        printf("help         -> Exibe este painel de ajuda                       \n");
+        printf("exit / quit  -> Encerra o shell e volta ao sistema operativo     \n");
+        printf("-------------------------------------------------------------------\n");
+        printf("Suporta tambem: & (background), > e < (redirecionamento), | (pipe)\n");
+        printf("-------------------------------------------------------------------\n\n");
     }
-    return (1);
 }

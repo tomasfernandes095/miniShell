@@ -9,6 +9,7 @@ int parse_command(char *line, char **args)
 
     while (token != NULL && i < MAX_ARGS - 1)
     {
+        // Se comecar por $, substitui pela variavel de ambiente
         if (token[0] == '$' && token[1] != '\0')
         {
             char *val = getenv(token + 1);
@@ -16,8 +17,9 @@ int parse_command(char *line, char **args)
         }
         else
             args[i++] = token;
+
         token = strtok(NULL, " \t\r\n");
     }
     args[i] = NULL;
-    return (i);
+    return i;
 }
